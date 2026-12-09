@@ -1,8 +1,13 @@
+import java.io.FileWriter;
+import java.io.IOException;
+
 public class Conto {
     private int saldo;
+    private String movimenti;
 
     public Conto(int saldoIniziale) {
         this.saldo = saldoIniziale;
+        this.movimenti = "Saldo iniziale: " + saldoIniziale + " euro\n";
     }
 
     // synchronized garantisce la mutua esclusione
@@ -19,10 +24,13 @@ public class Conto {
 
         if (saldo >= importo) {
             saldo = saldo - importo;
-            System.out.println("-> " + nomeCorrentista + " ha prelevato " + importo +
-                    " euro. Saldo rimanente: " + saldo);
+            String frase = nomeCorrentista + " ha prelevato " + importo + " euro. Saldo rimanente: " + saldo;
+            System.out.println("-> " + frase);
+            movimenti = movimenti + frase + "\n";
         } else {
-            System.out.println("-> Saldo insufficiente per " + nomeCorrentista + ". Prelievo annullato");
+            String frase = "Saldo insufficiente per " + nomeCorrentista + " (richiesti " + importo + " euro). Prelievo annullato";
+            System.out.println("-> " + frase);
+            movimenti = movimenti + frase + "\n";
         }
     }
 
@@ -36,11 +44,23 @@ public class Conto {
         }
 
         saldo = saldo + importo;
-        System.out.println("-> Versamento completato da " + nomeCorrentista + ". Saldo attuale: " + saldo);
+        String frase = nomeCorrentista + " ha versato " + importo + " euro. Saldo attuale: " + saldo;
+        System.out.println("-> " + frase);
+        movimenti = movimenti + frase + "\n";
     }
 
-
-    public int getSaldo() {
+    public synchronized int getSaldo() {
         return saldo;
+    }
+
+    public synchronized void stampaMovimenti(String nomeFile) {
+        try {
+            FileWriter fw = new FileWriter(nomeFile);
+            fw.write(movimenti);
+            fw.close();
+            System.out.println("Storico salvato nel file: " + nomeFile);
+        } catch (IOException e) {
+            System.err.println("Errore nella scrittura del file: " + e.getMessage());
+        }
     }
 }

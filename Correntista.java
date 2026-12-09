@@ -1,30 +1,25 @@
-import java.util.Scanner;
-
 public class Correntista extends Thread {
     private String nome;
     private Conto conto;
+    private int numeroOperazioni;
 
-    public Correntista(String nome, Conto conto) {
+    public Correntista(String nome, Conto conto, int numeroOperazioni) {
         this.nome = nome;
         this.conto = conto;
+        this.numeroOperazioni = numeroOperazioni;
     }
 
     @Override
     public void run() {
-        Scanner scanner = new Scanner(System.in);
+        for (int i = 0; i < numeroOperazioni; i++) {
+            int scelta = (int) (Math.random() * 2);
+            int importo = (int) (Math.random() * 91) + 10;
 
-        System.out.print(nome +":\n1) Versa \n2) Preleva");
-        int scelta = scanner.nextInt();
-
-        System.out.print("Inserisci importo: ");
-        int importo = scanner.nextInt();
-
-        if (scelta == 1) {
-            conto.versa(nome, importo);
-        } else if (scelta == 2) {
-            conto.preleva(nome, importo);
-        } else {
-            System.out.println("Scelta non valida per " + nome);
+            if (scelta == 0) {
+                conto.versa(nome, importo);
+            } else {
+                conto.preleva(nome, importo);
+            }
         }
     }
 }
